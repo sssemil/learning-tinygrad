@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Autoencoder Troubleshooting</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Reference · Print friendly</div><h1>Troubleshooting matrix</h1><p class="lead">Start at the observable symptom. Verify mechanics before changing architecture.</p>
+<table><tr><th>Symptom</th><th>Check first</th><th>Then try</th></tr>
+<tr><td>Backend fails immediately</td><td><code>DEV</code> was set before import; driver/runtime exists.</td><td>Run <code>scripts/check_backend.py</code>; explicitly select CPU.</td></tr>
+<tr><td>Loss is NaN</td><td>Input range, output activation, finite initial loss.</td><td>Lower LR; use MSE; inspect the first bad batch.</td></tr>
+<tr><td>Loss never moves</td><td>Gradients exist; optimizer sees parameters; training context is active.</td><td>Overfit one fixed batch and inspect updates.</td></tr>
+<tr><td>Wrong output shape</td><td>Flatten/reshape boundary and convolution shape formula.</td><td>Print every intermediate shape.</td></tr>
+<tr><td>Blank reconstructions</td><td>Normalization and sigmoid range.</td><td>Plot raw input, normalized input, logits, and output.</td></tr>
+<tr><td>Good train, poor validation</td><td>Validation exclusion and bottleneck size.</td><td>Stop earlier, denoise, narrow capacity.</td></tr>
+<tr><td>Denoising reproduces noise</td><td>Target is the clean image.</td><td>Reduce corruption and verify paired plots.</td></tr>
+<tr><td>Pretraining shows no gain</td><td>Control equality, encoder freeze, enough AE training.</td><td>Inspect latent separability; try fine-tuning as a separate experiment.</td></tr>
+<tr><td>JIT result seems stale</td><td>Python values used during capture and input shapes.</td><td>Pass changing values as tensors; recreate the JIT after model changes.</td></tr>
+<tr><td>Timing is implausible</td><td>Capture warm-up and device synchronization.</td><td>Measure repeated fixed-shape work; report backend.</td></tr></table>
+<h2>Five-line bug report</h2><pre><code>DEV / Device.DEFAULT:
+input, target, output shapes and ranges:
+first and latest loss:
+minimal failing cell:
+what you predicted versus observed:</code></pre>
+<nav><a href="tinygrad-execution-pipeline.html">← Execution pipeline</a><a href="../index.html">Course home →</a></nav>
+</main></body></html>

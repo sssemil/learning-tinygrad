@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convolutions and Transfer</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Lesson 04 · Spatial bias and controls</div>
+<h1>Reuse structure when labels are scarce.</h1>
+<p class="lead">Convolutions encode a belief about images: local patterns matter, and the same pattern can occur anywhere. Transfer learning then tests whether reconstruction learned features useful beyond reconstruction.</p>
+<div class="meta"><span>25–35 min primer</span><span>Pairs with notebook Module 4</span><span>Win: design a controlled transfer experiment</span></div>
+
+<h2>Why convolution?</h2>
+<p>A fully connected layer learns separate weights for every pixel-to-unit connection. A convolution shares one small filter across locations, dramatically reducing parameters while preserving spatial layout.</p>
+<div class="equation">Wout = floor((W + 2P − K) / S) + 1</div>
+<pre><code>encoder: [B,1,28,28]
+  conv 1→8, pool       [B,8,14,14]
+  conv 8→16, pool      [B,16,7,7]
+  flatten + linear     [B,16]
+
+decoder: [B,16]
+  linear + reshape     [B,16,7,7]
+  transpose conv       [B,8,14,14]
+  transpose conv       [B,1,28,28]</code></pre>
+<p>Transposed convolution is learned upsampling shaped by the convolution gradient. It is not guaranteed to invert the encoder.</p>
+
+<h2>A fair transfer experiment</h2>
+<div class="grid"><div class="card"><h3>Control encoder</h3><p>The exact saved initialization before autoencoder training, frozen.</p></div><div class="card"><h3>Pretrained encoder</h3><p>The same weights after unlabeled reconstruction training, frozen.</p></div><div class="card"><h3>Identical heads</h3><p>Same initialization, 240 fitting labels, batches, optimizer, and steps.</p></div></div>
+<p>Only the representation-learning history changes. Sixty additional balanced labels provide validation; the official test set is touched once after choices are fixed.</p>
+
+<div class="callout"><strong>Interpret the right claim.</strong> If the pretrained frozen encoder wins, the evidence supports “reconstruction learned a more linearly useful representation under this scarce-label protocol.” It does not prove autoencoder pretraining is universally superior.</div>
+
+<h2>Plain AE is not automatically generative</h2>
+<p>A deterministic autoencoder does not constrain its latent codes to follow a known prior. Random Gaussian vectors can land between regions used by real data. A VAE adds a distributional objective and reparameterized sampling path; that is the missing bridge from reconstruction to principled sampling.</p>
+
+<h2>Retrieve before finishing</h2>
+<details><summary>What variable does the frozen-initial control isolate?</summary><p>The effect of unlabeled autoencoder pretraining, because architecture, initialization origin, head, labels, and training schedule otherwise match.</p></details>
+<details><summary>Why exclude validation images from autoencoder training?</summary><p>Even without labels, seeing their pixels would make the downstream validation comparison partly transductive.</p></details>
+<details><summary>What changes across tinygrad backends?</summary><p>Runtime, renderer, kernels, memory behavior, and performance. Model equations, tensor shapes, float32 semantics, and experimental controls remain fixed.</p></details>
+
+<p class="source"><strong>Primary sources:</strong> local I2DL <code>9.CNN-1.pdf</code> and <code>8.Autoencoder.pdf</code>; conceptual VAE boundary from <a href="https://arxiv.org/abs/1312.6114">Kingma &amp; Welling</a>.</p>
+<p class="ask"><strong>Stuck?</strong> Ask the agent to audit your experimental control. List every difference between the two compared runs.</p>
+<nav><a href="0003-diagnostics-and-denoising.html">← Diagnose and denoise</a><a href="../reference/glossary.html">Reference glossary →</a></nav>
+</main></body></html>

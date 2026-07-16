@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostics and Denoising</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Lesson 03 · Training practice</div>
+<h1>Debug evidence, not vibes.</h1>
+<p class="lead">A falling training loss proves only that optimization found a way to fit sampled training pixels. Good practice asks what changed, whether it generalizes, and whether the pictures actually improved.</p>
+<div class="meta"><span>20–30 min primer</span><span>Pairs with notebook Module 3</span><span>Win: diagnose a failed run systematically</span></div>
+
+<h2>The debugging ladder</h2>
+<ol class="compact"><li>Assert image shape, dtype, device, and normalized range.</li><li>Check the first loss is finite and output has the target shape.</li><li>Overfit one fixed batch; failure here is usually implementation or optimization.</li><li>Separate training images from held-out reconstruction validation.</li><li>Plot target and output at fixed checkpoints.</li><li>Change one hyperparameter while preserving seed and data.</li><li>Time only after JIT capture and device synchronization.</li></ol>
+
+<div class="callout"><strong>Common tinygrad trap.</strong> A Python value observed during JIT capture can become frozen. Keep changing values as tensor inputs or use tinygrad tensor randomness inside the jitted function.</div>
+
+<h2>Denoising changes the pair, not the goal</h2>
+<div class="equation">x̃ = clip(x + ε, 0, 1) &nbsp; · &nbsp; x̂ = gθ(fφ(x̃)) &nbsp; · &nbsp; L = mean((x̂ − x)²)</div>
+<p>The corruption appears only on the input side. If the target is also noisy, the model is rewarded for reproducing corruption. Clean targets instead encourage features stable under local pixel perturbations.</p>
+
+<h2>Read multiple signals</h2>
+<table><tr><th>Symptom</th><th>Likely question</th><th>First check</th></tr><tr><td>Loss stays near its initial value</td><td>Are parameters updating?</td><td>Gradients, <code>Context(TRAINING=1)</code>, optimizer schedule.</td></tr><tr><td>Black or white outputs</td><td>Are ranges compatible?</td><td>Input normalization and final activation.</td></tr><tr><td>Train improves, validation stalls</td><td>Is capacity memorizing?</td><td>Bottleneck, training duration, corruption, held-out images.</td></tr><tr><td>JIT timing looks impossible</td><td>Was work synchronized?</td><td>Warm-up calls and backend synchronization.</td></tr><tr><td>Denoising copies noise</td><td>Was the target corrupted?</td><td>Print the exact input/target pair.</td></tr></table>
+
+<h2>Retrieve before continuing</h2>
+<details><summary>Why overfit one batch?</summary><p>It removes generalization and data variation. If the network cannot fit a tiny fixed sample, debug mechanics before tuning.</p></details>
+<details><summary>Why can the smallest MSE model look blurrier?</summary><p>Pixelwise averages can be numerically safe while smoothing uncertain edges. Visual evidence remains necessary.</p></details>
+<details><summary>What does JIT replay optimize?</summary><p>It removes repeated Python dispatch by replaying captured tensor work; it does not change the mathematical model.</p></details>
+
+<p class="source"><strong>Primary source:</strong> <a href="https://jmlr.org/papers/v11/vincent10a.html">Vincent et al., 2010</a>. Training practice also follows local I2DL <code>6.TrainingNN.pdf</code>.</p>
+<p class="ask"><strong>Stuck?</strong> Ask the agent with the first loss, latest loss, one batch's range and shape, selected device, and a reconstruction image description.</p>
+<nav><a href="0002-first-autoencoder.html">← First autoencoder</a><a href="0004-convolutions-and-transfer.html">Next: convolution and transfer →</a></nav>
+</main></body></html>

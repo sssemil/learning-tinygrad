@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your First Autoencoder</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Lesson 02 · Representation learning</div>
+<h1>Compress by learning what to preserve.</h1>
+<p class="lead">An autoencoder receives no class label. Its only task is to pass an image through a narrow code and reconstruct the original pixels.</p>
+<div class="meta"><span>20–30 min primer</span><span>Pairs with notebook Module 2</span><span>Win: derive and build the objective</span></div>
+
+<h2>The objective</h2>
+<div class="equation">z = fφ(x) &nbsp; · &nbsp; x̂ = gθ(z) &nbsp; · &nbsp; L = mean((x̂ − x)²)</div>
+<p>The encoder <code>fφ</code> reduces 784 pixels to a 16-number code. The decoder <code>gθ</code> reconstructs 784 pixels. Because the target equals the input, all MNIST training images can contribute without exposing their digit labels.</p>
+
+<h2>Architecture as a sequence of contracts</h2>
+<pre><code>[B,1,28,28]
+     flatten → [B,784]
+Linear + ReLU → [B,256]
+Linear + ReLU → [B,64]
+       Linear → [B,16]       ← bottleneck
+Linear + ReLU → [B,64]
+Linear + ReLU → [B,256]
+Linear + sigmoid → [B,784]
+     reshape → [B,1,28,28]</code></pre>
+<p>The final sigmoid is not decorative: normalized target pixels live in <code>[0,1]</code>. Matching the model's output range to the reconstruction objective avoids asking the loss to repair an unnecessary mismatch.</p>
+
+<div class="grid"><div class="card"><h3>Too narrow</h3><p>Important stroke details vanish; validation reconstruction underfits.</p></div><div class="card"><h3>Useful pressure</h3><p>The code must retain recurring structure rather than every pixel independently.</p></div><div class="card"><h3>Too wide</h3><p>Copying becomes easy; lower pixel loss need not mean a more useful representation.</p></div></div>
+
+<h2>How tinygrad expresses it</h2>
+<pre><code>class Autoencoder:
+  def __init__(self):
+    self.encoder = Encoder()
+    self.decoder = Decoder()
+
+  def __call__(self, x):
+    return self.decoder(self.encoder(x))
+
+params = nn.state.get_parameters(model)</code></pre>
+<p>There is no framework superclass and no special <code>forward</code> method. The state traversal finds parameters because the model stores ordinary layer objects containing tensors.</p>
+
+<h2>Retrieve before training</h2>
+<details><summary>Why is a 64-dimensional code not automatically better than a 16-dimensional code?</summary><p>It may reduce reconstruction loss while weakening compression pressure and learning features that transfer less effectively.</p></details>
+<details><summary>Which data participate without labels?</summary><p>Every permitted autoencoder-training image. Labels are irrelevant to the reconstruction loss.</p></details>
+<details><summary>What would a purely linear undercomplete autoencoder resemble?</summary><p>Under appropriate assumptions, its learned subspace relates to PCA. Nonlinear activations allow a nonlinear mapping.</p></details>
+
+<p class="source"><strong>Primary source:</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/16873662/">Hinton &amp; Salakhutdinov, 2006</a>. Local course reference: I2DL <code>8.Autoencoder.pdf</code>.</p>
+<p class="ask"><strong>Stuck?</strong> Ask the agent for a shape trace through your exact model. Include the layer definitions and failing shape.</p>
+<nav><a href="0001-training-foundations.html">← Foundations</a><a href="0003-diagnostics-and-denoising.html">Next: diagnose and denoise →</a></nav>
+</main></body></html>

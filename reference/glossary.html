@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Course Glossary</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Reference · Print friendly</div><h1>Glossary</h1><p class="lead">Use these terms consistently in explanations and debugging notes.</p>
+<table><tr><th>Term</th><th>Course meaning</th></tr>
+<tr><td>Backend / <code>DEV</code></td><td>The process-scoped tinygrad device/runtime target, such as CPU, NV, CUDA, AMD, or METAL.</td></tr>
+<tr><td>Tensor</td><td>A shaped, typed, device-associated value represented by a lazy tinygrad operation graph.</td></tr>
+<tr><td>UOp</td><td>A tinygrad operation node used to represent and lower computation.</td></tr>
+<tr><td>Realization</td><td>Scheduling and executing lazy work so a tensor has a backing buffer/value.</td></tr>
+<tr><td>Parameter</td><td>A stored tensor intended to be updated by optimization.</td></tr>
+<tr><td>Autograd</td><td>Automatic construction of reverse-mode gradient operations.</td></tr>
+<tr><td>Optimizer</td><td>An algorithm that converts parameter gradients into parameter updates.</td></tr>
+<tr><td><code>TinyJit</code></td><td>Capture and replay of fixed-shape tinygrad tensor work, including optimizer work when included.</td></tr>
+<tr><td>Encoder</td><td>A learned mapping from an input to a latent representation.</td></tr>
+<tr><td>Latent code</td><td>The bottleneck representation produced by an encoder.</td></tr>
+<tr><td>Decoder</td><td>A learned mapping from latent representation to reconstruction or another output.</td></tr>
+<tr><td>Autoencoder</td><td>An encoder-decoder trained to reconstruct its input.</td></tr>
+<tr><td>Undercomplete</td><td>Having a latent dimensionality smaller than the input dimensionality.</td></tr>
+<tr><td>Denoising AE</td><td>An autoencoder trained with corrupted inputs and clean reconstruction targets.</td></tr>
+<tr><td>Convolution</td><td>A spatial operation that applies shared filters across locations.</td></tr>
+<tr><td>Transposed convolution</td><td>A learned spatial expansion operation shaped as the input-gradient counterpart of convolution.</td></tr>
+<tr><td>Pretraining</td><td>Learning parameters on an earlier objective before a downstream task.</td></tr>
+<tr><td>Frozen encoder</td><td>An encoder whose output is detached and whose parameters are not optimized downstream.</td></tr>
+<tr><td>Control</td><td>A comparison run designed to differ in only the factor being tested.</td></tr>
+<tr><td>Validation set</td><td>Held-out examples used for model or hyperparameter decisions.</td></tr>
+<tr><td>Test set</td><td>Held-out examples used once for final evaluation after decisions are fixed.</td></tr></table>
+<nav><a href="../index.html">← Course home</a><a href="tinygrad-training-loop.html">Training loop →</a></nav>
+</main></body></html>

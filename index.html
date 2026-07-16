@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Learn tinygrad by building MNIST autoencoders, denoisers, convolutional models, and a small transfer-learning experiment.">
+  <title>Learn tinygrad with MNIST Autoencoders</title>
+  <link rel="stylesheet" href="assets/course.css">
+</head>
+<body><main>
+  <div class="eyebrow">A practical tinygrad course</div>
+  <h1>Understand the engine by training the model.</h1>
+  <p class="lead">Start with one scalar gradient, trace tinygrad's lazy execution pipeline, and grow the same ideas into MNIST autoencoders, denoising, convolutions, and 300-label transfer learning.</p>
+  <div class="meta"><span>8–10 hours, modular</span><span>Python-friendly</span><span>CPU · NVIDIA · CUDA · AMD · more</span></div>
+  <div class="actions">
+    <a class="button primary" href="https://colab.research.google.com/github/sssemil/learning-tinygrad/blob/main/notebooks/mnist_autoencoders_tinygrad.ipynb">Run student notebook in Colab</a>
+    <a class="button" href="https://codespaces.new/sssemil/learning-tinygrad?quickstart=1">Open a Codespace</a>
+    <a class="button" href="#run-local">Run locally</a>
+  </div>
+
+  <h2>Four connected lessons</h2>
+  <div class="grid">
+    <a class="card linked-card" href="lessons/0001-training-foundations.html"><span class="eyebrow">01 · Foundations</span><h3>Nothing runs until it must</h3><p>Tensors, UOps, lazy graphs, gradients, kernels, buffers, and realization.</p></a>
+    <a class="card linked-card" href="lessons/0002-first-autoencoder.html"><span class="eyebrow">02 · Autoencoders</span><h3>Compression with a purpose</h3><p>Build the MLP encoder, decoder, bottleneck, optimizer, and checkpoint path.</p></a>
+    <a class="card linked-card" href="lessons/0003-diagnostics-and-denoising.html"><span class="eyebrow">03 · Practice</span><h3>Make failure informative</h3><p>Debug shapes and objectives, add noise correctly, and benchmark TinyJit.</p></a>
+    <a class="card linked-card" href="lessons/0004-convolutions-and-transfer.html"><span class="eyebrow">04 · Improvements</span><h3>Add spatial structure</h3><p>Train a convolutional denoiser and test its representation with scarce labels.</p></a>
+  </div>
+
+  <h2>Learn tinygrad, not just its syntax</h2>
+  <div class="pipeline"><div>ordinary Python model</div><span>↓</span><div>lazy Tensor and UOp graph</div><span>↓ backward()</span><div>gradient and optimizer schedule</div><span>↓ realize()</span><div>kernels execute on the selected backend</div></div>
+  <p>The practical work makes you inspect this path directly with <code>tensor.uop</code>, <code>GlobalCounters</code>, <code>Context</code>, <code>TinyJit</code>, state dictionaries, and backend preflights.</p>
+
+  <h2>Choose your route</h2>
+  <div class="grid">
+    <div class="card"><h3>Student · Colab</h3><p>Run the guided exercises in a disposable CPU or optional NVIDIA GPU runtime.</p><p><a href="https://colab.research.google.com/github/sssemil/learning-tinygrad/blob/main/notebooks/mnist_autoencoders_tinygrad.ipynb">Run student notebook →</a></p></div>
+    <div class="card"><h3>Solution · Colab</h3><p>Execute the complete reference implementation or check one exercise.</p><p><a href="https://colab.research.google.com/github/sssemil/learning-tinygrad/blob/main/notebooks/mnist_autoencoders_tinygrad_solution.ipynb">Run solution notebook →</a></p></div>
+    <div class="card"><h3>Full repo · Codespaces</h3><p>Open a reproducible CPU development environment with the submodule and virtual environment prepared.</p><p><a href="https://codespaces.new/sssemil/learning-tinygrad?quickstart=1">Create or resume Codespace →</a></p></div>
+    <div class="card"><h3>Read without running</h3><p>Browse the generated notebooks as static, read-only documents.</p><p><a href="notebooks/mnist_autoencoders_tinygrad.html">Student read-only preview →</a><br><a href="notebooks/mnist_autoencoders_tinygrad_solution.html">Solution read-only preview →</a></p></div>
+    <div class="card"><h3>Compact references</h3><p>Keep the glossary, training-loop map, and troubleshooting ladder beside your runtime.</p><p><a href="reference/glossary.html">Reference sheets →</a></p></div>
+  </div>
+
+  <h2 id="run-local">Run it locally</h2>
+  <pre><code>git clone --recurse-submodules https://github.com/sssemil/learning-tinygrad.git
+cd learning-tinygrad
+uv sync
+uv run python scripts/check_backend.py --device CPU
+uv run jupyter lab notebooks/mnist_autoencoders_tinygrad.ipynb</code></pre>
+  <p class="callout"><strong>Backend choice comes first.</strong> Select <code>CPU</code>, <code>NVIDIA</code>/<code>NV</code>, <code>CUDA</code>, <code>AMD</code>, <code>METAL</code>, <code>OPENCL</code>, <code>WEBGPU</code>, <code>QCOM</code>, or a custom tinygrad <code>DEV</code> before importing tinygrad. Colab storage is temporary; download notebooks or artifacts you want to keep.</p>
+
+  <footer>Released under the <a href="LICENSE">MIT License</a>. Built around a pinned tinygrad revision so the exercises remain reproducible.</footer>
+</main></body>
+</html>
