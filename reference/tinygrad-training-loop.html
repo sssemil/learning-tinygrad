@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>tinygrad Training Loop</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Reference · Print friendly</div><h1>The tinygrad training loop</h1><p class="lead">A compact map from selected backend to saved parameters.</p>
+<h2>Process setup</h2><pre><code>os.environ["DEV"] = "NV"      # before importing tinygrad
+from tinygrad import Context, Device, Tensor, TinyJit, nn
+print(Device.DEFAULT)</code></pre>
+<h2>Model and parameters</h2><pre><code>class Model:
+  def __init__(self): self.layer = nn.Linear(784, 16)
+  def __call__(self, x): return self.layer(x)
+
+model = Model()
+params = nn.state.get_parameters(model)
+optimizer = nn.optim.Adam(params, lr=1e-3)</code></pre>
+<h2>Jitted update</h2><pre><code>@TinyJit
+@Context(TRAINING=1)
+def step(images):
+  samples = Tensor.randint(256, high=images.shape[0])
+  clean = images[samples].float() / 255.0
+  optimizer.zero_grad()
+  loss = (model(clean) - clean).square().mean().backward()
+  return loss.realize(*optimizer.schedule_step())</code></pre>
+<h2>Order and reasons</h2><table><tr><th>Operation</th><th>Reason</th></tr><tr><td>sample and normalize</td><td>Build a fixed-shape float32 batch on the selected device.</td></tr><tr><td>zero gradients</td><td>Prevent previous parameter gradients from being reused.</td></tr><tr><td>forward and loss</td><td>Build the lazy prediction/objective graph.</td></tr><tr><td><code>backward()</code></td><td>Add gradient operations to that graph.</td></tr><tr><td><code>schedule_step()</code></td><td>Add optimizer state and parameter updates.</td></tr><tr><td><code>realize</code></td><td>Execute the complete scheduled training work.</td></tr></table>
+<h2>State</h2><pre><code>state = nn.state.get_state_dict(model)
+nn.state.safe_save(state, "model.safetensors")
+nn.state.load_state_dict(model, nn.state.safe_load("model.safetensors"))</code></pre>
+<div class="callout"><strong>JIT reminder.</strong> The first calls capture work. Keep changing values as tensors, keep shapes stable, and benchmark only after capture plus synchronization.</div>
+<nav><a href="glossary.html">← Glossary</a><a href="tinygrad-execution-pipeline.html">Execution pipeline →</a></nav>
+</main></body></html>

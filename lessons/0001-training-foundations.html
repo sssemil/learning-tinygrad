@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>tinygrad Training Foundations</title><link rel="stylesheet" href="../assets/course.css"></head><body><main>
+<div class="eyebrow">Lesson 01 · Tinygrad mental model</div>
+<h1>Nothing runs until it must.</h1>
+<p class="lead">Learn how tinygrad turns ordinary Python into a lazy graph, differentiates that graph, schedules kernels, and sends them to the backend you selected.</p>
+<div class="meta"><span>20–30 min primer</span><span>Pairs with notebook Module 1</span><span>Win: explain one complete tensor lifecycle</span></div>
+
+<h2>The execution pipeline</h2>
+<div class="pipeline"><div>ordinary Python model with __call__</div><span>↓</span><div>Tensor expressions build a lazy UOp graph</div><span>↓ backward()</span><div>gradient operations join the graph</div><span>↓ realize / item / numpy</span><div>scheduler lowers work into kernels</div><span>↓</span><div>DEV backend allocates buffers and executes</div></div>
+<p>This pipeline is the reason tinygrad feels small without being simplistic. A model is not a privileged object: it is a normal class whose stored tensors are discoverable by <code>nn.state</code>. A forward pass is ordinary tensor composition. Execution starts only at a realization boundary.</p>
+
+<div class="callout"><strong>Prediction habit.</strong> Before running a cell, ask two questions: “What shape will this tensor have?” and “Has any kernel run yet?” Those two predictions expose most beginner mistakes.</div>
+
+<h2>Autograd is graph construction too</h2>
+<p>For <code>L=(wx-y)²</code>, the chain rule gives:</p>
+<div class="equation">dL/dw = 2(wx − y) · x</div>
+<p><code>loss.backward()</code> creates the reverse operations needed to produce this gradient. The optimizer then consumes parameter gradients and schedules updates. Keep these roles separate:</p>
+<div class="grid"><div class="card"><h3>Model</h3><p>Maps input tensors to output tensors.</p></div><div class="card"><h3>Loss</h3><p>Turns predictions and targets into a scalar objective.</p></div><div class="card"><h3>Backward</h3><p>Builds gradients through the computation graph.</p></div><div class="card"><h3>Optimizer</h3><p>Uses gradients to update stored parameters.</p></div></div>
+
+<h2>Tinygrad-specific tools</h2>
+<table><tr><th>Tool</th><th>What it reveals</th></tr><tr><td><code>Device.DEFAULT</code></td><td>The canonical process-scoped backend.</td></tr><tr><td><code>tensor.uop</code></td><td>The lazy operation graph beneath a tensor.</td></tr><tr><td><code>GlobalCounters</code></td><td>Whether and how much work has executed.</td></tr><tr><td><code>Context(DEBUG=2)</code></td><td>Kernel timings and memory/performance details.</td></tr><tr><td><code>TinyJit</code></td><td>Capture and replay of a fixed-shape tensor program.</td></tr><tr><td><code>get_state_dict</code></td><td>Named tensors found recursively in ordinary objects.</td></tr></table>
+
+<h2>Retrieve before continuing</h2>
+<details><summary>Why can a long tensor expression execute zero kernels?</summary><p>Because it describes a lazy graph. A realization boundary has not yet asked the backend to schedule it.</p></details>
+<details><summary>Why is <code>zero_grad</code> outside the model?</summary><p>Gradient lifecycle belongs to optimization. The same model can be evaluated, differentiated, or optimized in different ways.</p></details>
+<details><summary>Why choose <code>DEV</code> before importing tinygrad?</summary><p>Device discovery, runtimes, and buffers are process-scoped. Changing them after initialization is ambiguous and unsafe.</p></details>
+
+<p class="source"><strong>Primary source:</strong> <a href="https://docs.tinygrad.org/">tinygrad documentation</a>, plus the local <code>docs/quickstart.md</code> and <code>tinygrad/device.py</code> in the pinned checkout.</p>
+<p class="ask"><strong>Stuck?</strong> Ask the agent to trace a particular expression from Python to UOps to realization. Include the expression and the shape you expected.</p>
+<nav><a href="../README.md">← Course home</a><a href="0002-first-autoencoder.html">Next: first autoencoder →</a></nav>
+</main></body></html>
