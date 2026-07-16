@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,3 +34,22 @@ def test_lessons_have_sources_and_followup_prompt():
     assert "Primary source" in content or "Primary sources" in content
     assert "Ask the agent" in content
     assert "<details>" in content
+
+
+def test_pages_home_links_have_build_inputs():
+  parser = LinkParser()
+  parser.feed((ROOT / "index.html").read_text())
+  for href in parser.links:
+    if href.startswith(("http://", "https://", "mailto:", "#")): continue
+    target = ROOT / href
+    if href.startswith("notebooks/") and href.endswith(".html"):
+      target = target.with_suffix(".ipynb")
+    assert target.exists(), f"Pages link {href!r} has no source input"
+
+
+def test_pages_workflow_pins_external_code_and_uses_lockfile():
+  workflow = (ROOT / ".github/workflows/pages.yml").read_text()
+  action_refs = re.findall(r"uses:\s+[^@\s]+@([^\s]+)", workflow)
+  assert action_refs and all(re.fullmatch(r"[0-9a-f]{40}", ref) for ref in action_refs)
+  assert "submodules: recursive" in workflow
+  assert "uv sync --locked" in workflow

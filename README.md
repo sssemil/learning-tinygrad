@@ -2,6 +2,8 @@
 
 A formula-forward, backend-portable workshop that grows from a scalar gradient to MLP and convolutional autoencoders, denoising, and 300-label transfer learning.
 
+The public course site will be available at <https://sssemil.github.io/learning-tinygrad/> after GitHub Pages is enabled with **GitHub Actions** as its source.
+
 ## Start
 
 ```bash
@@ -11,7 +13,7 @@ uv run python scripts/check_backend.py --device CPU
 uv run jupyter lab notebooks/mnist_autoencoders_tinygrad.ipynb
 ```
 
-When cloning from scratch, `git clone --recurse-submodules git@github.com:sssemil/learning_tinygrad.git` performs the first step automatically.
+When cloning from scratch, `git clone --recurse-submodules git@github.com:sssemil/learning-tinygrad.git` performs the first step automatically.
 
 The first notebook cell selects the backend before tinygrad is imported. Friendly choices are `AUTO`, `CPU`, `NVIDIA`, `CUDA`, `AMD`, `METAL`, `OPENCL`, `WEBGPU`, `QCOM`, and `CUSTOM`. `NVIDIA` maps to tinygrad's recommended `NV` backend; `CUDA` selects its separate CUDA runtime.
 
@@ -46,3 +48,11 @@ COURSE_FAST=1 DEV=CPU uv run jupyter nbconvert --to notebook --execute \
 ```
 
 Generated checkpoints, plots, metrics, and executed notebooks are written to ignored directories.
+
+## Publishing
+
+The Pages workflow renders both notebooks to HTML and publishes them with the lessons and reference sheets whenever `main` changes. After making the repository public, open **Settings → Pages** and select **GitHub Actions** under “Build and deployment.” Then run the workflow manually or push to `main`.
+
+## License
+
+Released under the [MIT License](LICENSE).

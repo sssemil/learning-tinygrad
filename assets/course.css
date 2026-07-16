@@ -23,8 +23,13 @@ p, li { font-size: 1.06rem; }
 .eyebrow { color: var(--accent); font: 700 .75rem/1.2 ui-monospace, SFMono-Regular, monospace; letter-spacing: .13em; text-transform: uppercase; }
 .lead { max-width: 760px; color: #3d3d39; font-size: 1.35rem; line-height: 1.46; }
 .meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 28px 0 48px; color: var(--muted); font: .82rem/1.4 ui-monospace, SFMono-Regular, monospace; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: -18px 0 48px; }
+.button { display: inline-block; padding: 11px 16px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); font: 650 .9rem/1.3 ui-sans-serif, system-ui, sans-serif; text-decoration: none; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: white; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 24px 0; }
 .card { padding: 19px 20px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.28); }
+.linked-card { color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.linked-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 .callout { margin: 28px 0; padding: 20px 24px; border-left: 4px solid var(--accent); background: var(--accent-soft); }
@@ -40,6 +45,7 @@ summary { cursor: pointer; font: 650 .94rem/1.4 ui-sans-serif, system-ui, sans-s
 .source, .ask { margin-top: 44px; padding: 20px 0; border-top: 1px solid var(--line); color: var(--muted); }
 .ask { color: var(--ink); }
 nav { display: flex; justify-content: space-between; gap: 24px; margin-top: 56px; font-family: ui-sans-serif, system-ui, sans-serif; }
+footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font: .86rem/1.5 ui-sans-serif, system-ui, sans-serif; }
 table { width: 100%; border-collapse: collapse; font-size: .94rem; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { font-family: ui-sans-serif, system-ui, sans-serif; }
@@ -59,4 +65,5 @@ th { font-family: ui-sans-serif, system-ui, sans-serif; }
   h2, h3, details, pre, .card { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
   nav, .ask { display: none; }
+  .linked-card { break-inside: avoid; }
 }
